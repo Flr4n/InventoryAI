@@ -1,0 +1,15 @@
+# API kulcs és privát adatok
+.env
+OPENAI_KEY.TXT
+openaiproba.py
+
+# Python cache fájlok
+__pycache__/
+*.pyc
+
+# Virtuális környezet
+venv/
+
+# IDE / editor fájlok
+.vscode/
+.idea/
