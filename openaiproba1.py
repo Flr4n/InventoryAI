@@ -1,6 +1,9 @@
 from flask import Flask, request, jsonify, render_template
 from openai import OpenAI
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
@@ -12,7 +15,7 @@ messages = [
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html") 
 
 @app.route("/chat", methods=["POST"])
 def chat():
@@ -27,7 +30,7 @@ def chat():
     messages.append({"role": "user", "content": user_input})
 
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model="gpt-5",
         messages=messages
     )
 
