@@ -1,44 +1,50 @@
 from flask import Flask, request, jsonify, render_template
 from openai import OpenAI
+from qdrant_client import QdrantClient
+
 import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 app = Flask(__name__)
 
-messages = [
-    {"role": "system", "content": "Answer like a normal man in a format that is easy to read"}
-]
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+client = OpenAI(api_key=OPENAI_API_KEY)
+qdrant = QdrantClient(url="http://localhost:6333")
 
 @app.route("/")
 def index():
-    return render_template("index.html") 
+    return render_template("index.html")
 
 @app.route("/chat", methods=["POST"])
+@app.route("/chat", methods=["POST"])
 def chat():
-    data = request.get_json()
-    user_input = data.get("user_input", "")
+    user_input = request.json["user_input"]
 
-    if user_input.lower() == "exit":
-        messages.clear()
-        messages.append({"role": "system", "content": "Answer like a normal man in a format that is easy to read"})
-        return jsonify({"reply": "Kilépés. A beszélgetés törölve."})
+    emb = client.embeddings.create(
+        model="text-embedding-3-small",
+        input=user_input
+    ).data[0].embedding
 
-    messages.append({"role": "user", "content": user_input})
-
-    response = client.chat.completions.create(
-        model="gpt-5",
-        messages=messages
+    results = qdrant.search(
+        collection_name="docs",
+        query_vector=emb,
+        limit=1000
     )
 
-    assistant_reply = response.choices[0].message.content
+    print(results)
 
-    messages.append({"role": "assistant", "content": assistant_reply})
+    context = "\n".join([
+        f"Eszköz: {hit.payload.get('Megnevezés', 'N/A')}, "
+        f"Telephely: {hit.payload.get('Telephely', 'N/A')}, "
+        f"Beszerzési érték: {hit.payload.get('Besz. ért', 'N/A')}"
+        for hit in results
+    ])
 
-    return jsonify({"reply": assistant_reply})
+    response = client.responses.create(
+        model="gpt-5",
+        input=f"A következő adatok alapján válaszolj magyarul:\n\n{context}\n\nKérdés: {user_input}"
+    )
 
+    return jsonify({"reply": response.output_text})
 if __name__ == "__main__":
-    app.run(debug=True, use_reloader=False)
+    app.run(debug=True)
