@@ -16,7 +16,7 @@ def chat_with_qdrant(user_input):
     results = qdrant.search(
         collection_name="docs",
         query_vector=emb,
-        limit=3
+        limit=5
     )
 
     context = "\n".join([
@@ -27,7 +27,7 @@ def chat_with_qdrant(user_input):
     ])
 
     response = client.responses.create(
-        model="gpt-5",
+        model="gpt-4o-mini",
         input=f"A következő adatok alapján válaszolj magyarul:\n\n{context}\n\nKérdés: {user_input}"
     )
 
@@ -37,8 +37,7 @@ iface = gr.Interface(
     fn=chat_with_qdrant,
     inputs=gr.Textbox(lines=3, placeholder="Írd ide a kérdésed..."),
     outputs=gr.Textbox(label="Válasz"),
-    title="InventoryAI",
-    description="Írd be a kérdésedet, a rendszer a Qdrant adatbázisból releváns adatokat keres és GPT-5-tel válaszol magyarul."
+    title="InventoryAI"
 )
 
 iface.launch()

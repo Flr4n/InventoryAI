@@ -7,7 +7,6 @@ import os
 app = Flask(__name__)
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-
 client = OpenAI(api_key=OPENAI_API_KEY)
 qdrant = QdrantClient(url="http://localhost:6333")
 
@@ -15,7 +14,6 @@ qdrant = QdrantClient(url="http://localhost:6333")
 def index():
     return render_template("index.html")
 
-@app.route("/chat", methods=["POST"])
 @app.route("/chat", methods=["POST"])
 def chat():
     user_input = request.json["user_input"]
@@ -28,7 +26,7 @@ def chat():
     results = qdrant.search(
         collection_name="docs",
         query_vector=emb,
-        limit=1000
+        limit=5
     )
 
     print(results)
@@ -36,12 +34,13 @@ def chat():
     context = "\n".join([
         f"Eszköz: {hit.payload.get('Megnevezés', 'N/A')}, "
         f"Telephely: {hit.payload.get('Telephely', 'N/A')}, "
+        f"Eszköszszám: {hit.payload.get('Eszköz', 'N/A')}, "
         f"Beszerzési érték: {hit.payload.get('Besz. ért', 'N/A')}"
         for hit in results
     ])
 
     response = client.responses.create(
-        model="gpt-5",
+        model="gpt-4o-mini",
         input=f"A következő adatok alapján válaszolj magyarul:\n\n{context}\n\nKérdés: {user_input}"
     )
 
