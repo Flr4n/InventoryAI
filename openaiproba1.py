@@ -35,7 +35,9 @@ def chat():
         f"Eszköz: {hit.payload.get('Megnevezés', 'N/A')}, "
         f"Telephely: {hit.payload.get('Telephely', 'N/A')}, "
         f"Eszköszszám: {hit.payload.get('Eszköz', 'N/A')}, "
+        f"Mennyiség: {hit.payload.get('Mennyiség', 'N/A')}, "
         f"Beszerzési érték: {hit.payload.get('Besz. ért', 'N/A')}"
+        f"Leltárszám: {hit.payload.get('Leltárszám', 'N/A')}, "
         for hit in results
     ])
 
